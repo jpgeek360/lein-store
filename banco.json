@@ -1,11 +1,18 @@
 {
+  "pix_chave": "5551989670061",
   "produtos": [
     {
       "id": 1,
       "nome": "LEIN AIR PHANTOM",
       "categoria": "Streetwear / Edição Limitada",
-      "preco": 899.9,
+      "preco": 899.90,
       "imagem": "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=800&q=80",
+      "fotos": [
+        "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1551107696-a4b0c5a0d9a2?auto=format&fit=crop&w=900&q=80"
+      ],
       "tag": "DROP EXCLUSIVO",
       "estoque": {
         "37": 0,
@@ -20,11 +27,17 @@
       "id": 2,
       "nome": "LEIN RUNNER V2",
       "categoria": "Performance Urbana",
-      "preco": 649.9,
+      "preco": 649.90,
       "imagem": "https://images.unsplash.com/photo-1608231387042-66d1773070a5?auto=format&fit=crop&w=800&q=80",
+      "fotos": [
+        "https://images.unsplash.com/photo-1608231387042-66d1773070a5?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1460353581641-37baddab0fa2?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1539185441755-769473a23570?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1515955656352-a1fa3ffcd111?auto=format&fit=crop&w=900&q=80"
+      ],
       "tag": "MAIS VENDIDO",
       "estoque": {
-        "37": 1,
+        "37": 2,
         "38": 0,
         "39": 4,
         "40": 2,
@@ -36,8 +49,14 @@
       "id": 3,
       "nome": "LEIN MONOCHROME COURT",
       "categoria": "Casual Clássico",
-      "preco": 529.9,
+      "preco": 529.90,
       "imagem": "https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?auto=format&fit=crop&w=800&q=80",
+      "fotos": [
+        "https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1560769629-975ec94e6a86?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1597045566677-8cf032ed6634?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1603808033192-082d6919d3e1?auto=format&fit=crop&w=900&q=80"
+      ],
       "tag": "ÚLTIMOS PARES",
       "estoque": {
         "37": 0,
@@ -52,8 +71,14 @@
       "id": 4,
       "nome": "LEIN STEALTH HIGH-TOP",
       "categoria": "Basquete / Lifestyle",
-      "preco": 799.9,
+      "preco": 799.90,
       "imagem": "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=800&q=80",
+      "fotos": [
+        "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1512374382149-233c42b6a83b?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1584735175315-9d5df23860e6?auto=format&fit=crop&w=900&q=80"
+      ],
       "tag": "NOVO",
       "estoque": {
         "37": 1,
@@ -65,27 +90,5 @@
       }
     }
   ],
-  "pedidos": [
-    {
-      "id": 1,
-      "usuario_login": "joao360",
-      "itens": [
-        {
-          "id": 2,
-          "nome": "LEIN RUNNER V2",
-          "tamanho": 37,
-          "quantidade": 1,
-          "preco_unitario": 649.9,
-          "subtotal": 649.9
-        }
-      ],
-      "total": 649.9,
-      "pagamento": {
-        "metodo": "PIX",
-        "tipo_chave": "CELULAR",
-        "chave": "5551989670061"
-      },
-      "criado_em": "2026-11-30T21:09:08.151730+00:00"
-    }
-  ]
+  "pedidos": []
 }

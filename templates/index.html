@@ -17,7 +17,7 @@
     <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-neutral-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
             <a href="#" class="flex items-center gap-3">
-                <img src="{{ url_for('static', filename='images/logo.png') }}"
+                <img src="./assets/images/logo.png"
                      alt="Logo Lein Store"
                      class="h-14 w-14 object-contain">
                 <span class="brand-font text-2xl sm:text-3xl font-bold tracking-tighter uppercase">
@@ -31,26 +31,16 @@
 
             <div class="flex items-center space-x-3">
                 <div id="area-usuario" class="flex items-center space-x-2">
-                    {% if usuario_logado %}
-                    <span class="text-xs font-semibold uppercase tracking-wider hidden sm:inline">
-                        Olá, {{ usuario_logado.nome.split()[0] }}
-                    </span>
-                    <button onclick="fazerLogout()"
-                            class="border border-black px-3 py-2 text-xs font-bold uppercase tracking-wider hover:bg-black hover:text-white transition cursor-pointer">
-                        Sair
-                    </button>
-                    {% else %}
                     <button onclick="abrirModalAuth('login')"
                             class="border border-black px-4 py-2 text-xs font-bold uppercase tracking-wider hover:bg-black hover:text-white transition cursor-pointer">
                         Login
                     </button>
-                    {% endif %}
                 </div>
 
                 <!-- Sacola visível apenas quando logado -->
                 <button id="btn-sacola-header"
                         onclick="toggleCarrinho()"
-                        class="{% if not usuario_logado %}hidden{% endif %} relative flex items-center space-x-2 border border-black px-4 py-2 text-xs font-bold uppercase tracking-wider hover:bg-black hover:text-white transition cursor-pointer">
+                        class="hidden relative flex items-center space-x-2 border border-black px-4 py-2 text-xs font-bold uppercase tracking-wider hover:bg-black hover:text-white transition cursor-pointer">
                     <span>Sacola</span>
                     <span id="contador-carrinho" class="bg-black text-white px-1.5 py-0.5 text-[10px]">0</span>
                 </button>
@@ -91,88 +81,21 @@
         <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 border-b border-black pb-4">
             <div>
                 <h2 class="text-3xl md:text-4xl font-bold uppercase tracking-tight">Catálogo Lein Store</h2>
-                <p class="text-neutral-500 text-sm mt-1">Selecione uma numeração disponível em estoque.</p>
+                <p class="text-neutral-500 text-sm mt-1">Clique em um modelo para ver mais fotos ou selecione uma numeração em estoque.</p>
             </div>
-            <span class="text-xs font-bold uppercase tracking-widest mt-4 md:mt-0">
-                {{ produtos|length }} modelos disponíveis
+            <span id="contador-modelos" class="text-xs font-bold uppercase tracking-widest mt-4 md:mt-0">
+                0 modelos disponíveis
             </span>
         </div>
 
-        <div id="grid-produtos" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            {% for produto in produtos %}
-            {% set tem_estoque_geral = produto.estoque.values() | sum > 0 %}
-            <div class="group border border-neutral-200 flex flex-col justify-between bg-white hover:border-black transition">
-                <div>
-                    <div class="relative aspect-square bg-neutral-100 overflow-hidden">
-                        <span class="absolute top-3 left-3 z-10 bg-black text-white text-[10px] font-bold uppercase tracking-widest px-2.5 py-1">
-                            {{ produto.tag }}
-                        </span>
-                        <img src="{{ produto.imagem }}" alt="{{ produto.nome }}"
-                             class="w-full h-full object-cover grayscale group-hover:scale-105 transition duration-500">
-                    </div>
-
-                    <div class="p-5">
-                        <p class="text-xs text-neutral-500 uppercase tracking-wider">{{ produto.categoria }}</p>
-                        <h3 class="text-lg font-bold uppercase mt-1">{{ produto.nome }}</h3>
-                        <p class="text-xl font-semibold mt-2">R$ {{ "%.2f"|format(produto.preco)|replace('.', ',') }}</p>
-                        <p class="text-xs text-neutral-500 mt-0.5">ou 6x de R$ {{ "%.2f"|format(produto.preco / 6)|replace('.', ',') }} sem juros</p>
-
-                        <!-- Numeração com Estoque -->
-                        <div class="mt-4">
-                            <div class="flex items-center justify-between mb-2">
-                                <span class="text-[11px] font-bold uppercase tracking-wider">Numeração:</span>
-                                <span id="info-estoque-{{ produto.id }}" class="text-[11px] text-neutral-500 font-medium">
-                                    {% if tem_estoque_geral %}Selecione um tamanho{% else %}Esgotado{% endif %}
-                                </span>
-                            </div>
-
-                            <div class="flex flex-wrap gap-1.5" id="tamanhos-{{ produto.id }}">
-                                {% for tam, qtd in produto.estoque.items() %}
-                                    {% if qtd > 0 %}
-                                    <button type="button"
-                                            onclick="selecionarTamanho({{ produto.id }}, {{ tam }}, {{ qtd }}, this)"
-                                            class="tam-btn-{{ produto.id }} w-9 h-9 text-xs border border-neutral-300 hover:border-black flex items-center justify-center font-medium transition cursor-pointer">
-                                        {{ tam }}
-                                    </button>
-                                    {% else %}
-                                    <button type="button"
-                                            disabled
-                                            title="Sem estoque para o tamanho {{ tam }}"
-                                            class="w-9 h-9 text-xs border border-neutral-200 bg-neutral-100 text-neutral-300 line-through flex items-center justify-center font-medium cursor-not-allowed">
-                                        {{ tam }}
-                                    </button>
-                                    {% endif %}
-                                {% endfor %}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="p-5 pt-0">
-                    {% if tem_estoque_geral %}
-                    <button id="btn-add-{{ produto.id }}"
-                            onclick="adicionarAoCarrinho({{ produto.id }}, '{{ produto.nome }}', {{ produto.preco }})"
-                            class="w-full bg-black text-white py-3.5 text-xs font-bold uppercase tracking-widest hover:bg-neutral-800 transition cursor-pointer">
-                        Adicionar à Sacola
-                    </button>
-                    {% else %}
-                    <button type="button"
-                            disabled
-                            class="w-full bg-neutral-200 text-neutral-500 py-3.5 text-xs font-bold uppercase tracking-widest cursor-not-allowed">
-                        Esgotado
-                    </button>
-                    {% endif %}
-                </div>
-            </div>
-            {% endfor %}
-        </div>
+        <div id="grid-produtos" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8"></div>
     </section>
 
     <!-- Rodapé com Logo -->
     <footer class="bg-white border-t border-neutral-200 py-12 px-4 text-xs text-neutral-500">
         <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
             <div class="flex items-center gap-3">
-                <img src="{{ url_for('static', filename='images/logo.png') }}"
+                <img src="./assets/images/logo.png"
                      alt="Logo Lein Store"
                      class="h-10 w-10 object-contain">
                 <span class="brand-font text-black text-xl font-bold uppercase">LEIN STORE®</span>
@@ -183,6 +106,98 @@
             </div>
         </div>
     </footer>
+
+    <!-- Modal de Detalhes do Sapato (Foto principal + 3 fotos extras, Nome, Preço, Numeração) -->
+    <div id="modal-produto" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="detalhe-nome">
+        <div class="absolute inset-0 bg-black/70 backdrop-blur-[1px]" onclick="fecharModalProduto()"></div>
+        <div class="relative z-10 min-h-full flex items-center justify-center p-3 sm:p-6">
+            <div class="w-full max-w-4xl bg-white border border-black shadow-2xl max-h-[92vh] overflow-y-auto">
+                <!-- Barra Superior do Modal -->
+                <div class="sticky top-0 z-20 bg-white flex items-center justify-between px-5 sm:px-8 py-4 border-b border-black">
+                    <span id="detalhe-tag" class="bg-black text-white text-[10px] font-bold uppercase tracking-widest px-2.5 py-1">
+                        DROP
+                    </span>
+                    <button type="button"
+                            onclick="fecharModalProduto()"
+                            aria-label="Fechar detalhes do produto"
+                            class="border border-black px-3 py-1.5 text-xs font-bold uppercase tracking-wider hover:bg-black hover:text-white transition cursor-pointer">
+                        Fechar ✕
+                    </button>
+                </div>
+
+                <!-- Corpo Responsivo -->
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 p-5 sm:p-8">
+                    <!-- Coluna da Galeria (Foto principal + 3 miniaturas extras) -->
+                    <div class="md:col-span-7 space-y-3">
+                        <div class="relative aspect-square bg-neutral-100 border border-neutral-200 overflow-hidden group">
+                            <img id="detalhe-foto-principal"
+                                 src=""
+                                 alt="Foto do produto"
+                                 class="w-full h-full object-cover grayscale contrast-110 transition duration-300">
+
+                            <!-- Botões Anterior / Próxima Foto -->
+                            <button type="button"
+                                    onclick="navegarFotoDetalhe(-1)"
+                                    aria-label="Foto anterior"
+                                    class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/95 border border-black text-black text-sm font-bold flex items-center justify-center hover:bg-black hover:text-white transition cursor-pointer">
+                                ‹
+                            </button>
+                            <button type="button"
+                                    onclick="navegarFotoDetalhe(1)"
+                                    aria-label="Próxima foto"
+                                    class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/95 border border-black text-black text-sm font-bold flex items-center justify-center hover:bg-black hover:text-white transition cursor-pointer">
+                                ›
+                            </button>
+
+                            <span id="detalhe-contador-fotos"
+                                  class="absolute bottom-3 right-3 bg-black text-white text-[10px] font-bold uppercase tracking-widest px-2.5 py-1">
+                                1 / 4
+                            </span>
+                        </div>
+
+                        <!-- Miniaturas (4 fotos no total: principal + 3 fotos) -->
+                        <div id="detalhe-miniaturas" class="grid grid-cols-4 gap-2.5"></div>
+                    </div>
+
+                    <!-- Coluna de Informações (Nome, Preço, Numeração) -->
+                    <div class="md:col-span-5 flex flex-col justify-between space-y-6">
+                        <div class="space-y-4">
+                            <div>
+                                <p id="detalhe-categoria" class="text-xs text-neutral-500 uppercase tracking-wider"></p>
+                                <h2 id="detalhe-nome" class="text-2xl sm:text-3xl font-bold uppercase tracking-tight mt-1"></h2>
+                            </div>
+
+                            <div class="border-y border-neutral-200 py-4">
+                                <p id="detalhe-preco" class="text-3xl font-bold tracking-tight"></p>
+                                <p id="detalhe-parcela" class="text-xs text-neutral-500 mt-1"></p>
+                            </div>
+
+                            <div>
+                                <div class="flex items-center justify-between mb-2.5">
+                                    <span class="text-xs font-bold uppercase tracking-wider">Numeração:</span>
+                                    <span id="detalhe-info-estoque" class="text-xs text-neutral-600 font-medium">
+                                        Selecione um tamanho
+                                    </span>
+                                </div>
+                                <div id="detalhe-tamanhos" class="flex flex-wrap gap-2"></div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2.5 pt-2">
+                            <button type="button"
+                                    id="detalhe-btn-adicionar"
+                                    class="w-full bg-black text-white py-4 text-xs font-bold uppercase tracking-widest hover:bg-neutral-800 transition cursor-pointer">
+                                Adicionar à Sacola
+                            </button>
+                            <p class="text-[11px] text-neutral-500 text-center">
+                                Pagamento exclusivo via PIX • Frete grátis acima de R$ 700,00
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Modal de Login / Cadastro -->
     <div id="modal-auth" class="fixed inset-0 z-50 hidden">
@@ -206,7 +221,6 @@
 
             <p id="msg-auth" class="text-xs font-semibold mb-4 hidden"></p>
 
-            <!-- Formulário de Login (Login + Senha) -->
             <form id="form-login" onsubmit="enviarLogin(event)" class="space-y-4">
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider mb-1.5">Login *</label>
@@ -225,7 +239,6 @@
                 </button>
             </form>
 
-            <!-- Formulário de Cadastro -->
             <form id="form-cadastro" onsubmit="enviarCadastro(event)" class="space-y-4 hidden">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
                     <div>
@@ -307,7 +320,7 @@
         </div>
     </div>
 
-    <!-- Drawer Lateral da Sacola (Apenas para usuário logado) -->
+    <!-- Drawer Lateral da Sacola -->
     <div id="drawer-carrinho" class="fixed inset-0 z-50 hidden">
         <div class="absolute inset-0 bg-black/60" onclick="toggleCarrinho()"></div>
         <div class="absolute right-0 top-0 h-full w-full max-w-md bg-white border-l border-black p-6 flex flex-col justify-between overflow-y-auto">
@@ -330,11 +343,10 @@
                     <p class="text-sm text-neutral-500">Sua sacola está vazia.</p>
                 </div>
 
-                <!-- Forma de Pagamento Exclusiva: PIX -->
                 <div class="mt-6 border border-black p-4 bg-neutral-50 space-y-2">
                     <p class="text-xs font-bold uppercase tracking-wider">Forma de Pagamento: PIX (Celular)</p>
                     <div class="flex items-center justify-between bg-white border border-black px-3 py-2">
-                        <span id="chave-pix-valor" class="text-sm font-bold tracking-wider">{{ pix_chave }}</span>
+                        <span id="chave-pix-valor" class="text-sm font-bold tracking-wider">5551989670061</span>
                         <button type="button" onclick="copiarPix()"
                                 class="text-xs font-bold uppercase underline cursor-pointer">
                             Copiar PIX
@@ -356,518 +368,6 @@
         </div>
     </div>
 
-    <script>
-        let PRODUTOS_DATA = {{ produtos | tojson }};
-        const PIX_CHAVE = "{{ pix_chave }}";
-        let usuarioLogado = {% if usuario_logado %}{{ usuario_logado | tojson }}{% else %}null{% endif %};
-        let tamanhosSelecionados = {};
-        let carrinho = [];
-
-        function estaLogado() {
-            return Boolean(usuarioLogado);
-        }
-
-        function obterMapaEstoque() {
-            const mapa = {};
-            for (const p of PRODUTOS_DATA) {
-                mapa[p.id] = p.estoque || {};
-            }
-            return mapa;
-        }
-
-        function renderizarAreaUsuario() {
-            const area = document.getElementById("area-usuario");
-            const btnSacola = document.getElementById("btn-sacola-header");
-
-            if (estaLogado()) {
-                const primeiroNome = (usuarioLogado.nome || usuarioLogado.login || "Cliente").trim().split(/\s+/)[0];
-                area.innerHTML = `
-                    <span class="text-xs font-semibold uppercase tracking-wider hidden sm:inline">Olá, ${primeiroNome}</span>
-                    <button onclick="fazerLogout()"
-                            class="border border-black px-3 py-2 text-xs font-bold uppercase tracking-wider hover:bg-black hover:text-white transition cursor-pointer">
-                        Sair
-                    </button>
-                `;
-                btnSacola.classList.remove("hidden");
-            } else {
-                area.innerHTML = `
-                    <button onclick="abrirModalAuth('login')"
-                            class="border border-black px-4 py-2 text-xs font-bold uppercase tracking-wider hover:bg-black hover:text-white transition cursor-pointer">
-                        Login
-                    </button>
-                `;
-                btnSacola.classList.add("hidden");
-                document.getElementById("drawer-carrinho").classList.add("hidden");
-            }
-            atualizarCarrinho();
-        }
-
-        function abrirModalAuth(modo = "login") {
-            document.getElementById("modal-auth").classList.remove("hidden");
-            alternarModoAuth(modo);
-        }
-
-        function fecharModalAuth() {
-            document.getElementById("modal-auth").classList.add("hidden");
-            const msg = document.getElementById("msg-auth");
-            msg.classList.add("hidden");
-            msg.innerText = "";
-        }
-
-        function alternarModoAuth(modo) {
-            const formLogin = document.getElementById("form-login");
-            const formCad = document.getElementById("form-cadastro");
-            const abaLogin = document.getElementById("aba-login");
-            const abaCad = document.getElementById("aba-cadastro");
-            const msg = document.getElementById("msg-auth");
-            msg.classList.add("hidden");
-
-            if (modo === "cadastro") {
-                formLogin.classList.add("hidden");
-                formCad.classList.remove("hidden");
-                abaCad.classList.remove("text-neutral-400");
-                abaCad.classList.add("underline", "underline-offset-4", "text-black");
-                abaLogin.classList.remove("underline", "underline-offset-4", "text-black");
-                abaLogin.classList.add("text-neutral-400");
-            } else {
-                formCad.classList.add("hidden");
-                formLogin.classList.remove("hidden");
-                abaLogin.classList.remove("text-neutral-400");
-                abaLogin.classList.add("underline", "underline-offset-4", "text-black");
-                abaCad.classList.remove("underline", "underline-offset-4", "text-black");
-                abaCad.classList.add("text-neutral-400");
-            }
-        }
-
-        function mascararLogin(input) {
-            input.value = input.value.toLowerCase().replace(/[^a-z0-9._-]/g, "").slice(0, 40);
-        }
-
-        function mascararCPF(input) {
-            let v = input.value.replace(/\D/g, "").slice(0, 11);
-            v = v.replace(/(\d{3})(\d)/, "$1.$2");
-            v = v.replace(/(\d{3})(\d)/, "$1.$2");
-            v = v.replace(/(\d{3})(\d{1,2})$/, "$1-$2");
-            input.value = v;
-        }
-
-        function mascararCelular(input) {
-            let v = input.value.replace(/\D/g, "").slice(0, 11);
-            if (v.length > 2) {
-                v = v.replace(/^(\d{2})(\d)/, "($1) $2");
-            }
-            if (v.length > 7) {
-                v = v.replace(/(\d{5})(\d{1,4})$/, "$1-$2");
-            }
-            input.value = v;
-        }
-
-        function mascararCEP(input) {
-            let v = input.value.replace(/\D/g, "").slice(0, 8);
-            v = v.replace(/(\d{5})(\d{1,3})$/, "$1-$2");
-            input.value = v;
-        }
-
-        function mascararNumero(input) {
-            input.value = input.value.replace(/[^a-zA-Z0-9\s/-]/g, "").slice(0, 15);
-        }
-
-        async function buscarCEP() {
-            const cepInput = document.getElementById("cad-cep");
-            const ruaInput = document.getElementById("cad-rua");
-            const msgCep = document.getElementById("msg-cep");
-            const btnBuscar = document.getElementById("btn-buscar-cep");
-
-            const cepLimpo = (cepInput.value || "").replace(/\D/g, "");
-            if (cepLimpo.length !== 8) {
-                msgCep.innerText = "Digite um CEP válido com 8 dígitos.";
-                msgCep.classList.remove("hidden");
-                return;
-            }
-
-            btnBuscar.disabled = true;
-            btnBuscar.innerText = "...";
-            msgCep.classList.add("hidden");
-
-            try {
-                const resp = await fetch(`https://viacep.com.br/ws/${cepLimpo}/json/`);
-                const data = await resp.json();
-
-                if (!resp.ok || data.erro) {
-                    msgCep.innerText = "CEP não encontrado. Preencha a rua manualmente.";
-                    msgCep.classList.remove("hidden");
-                } else {
-                    const logradouro = (data.logradouro || "").trim();
-                    const bairro = (data.bairro || "").trim();
-                    const cidade = (data.localidade || "").trim();
-                    const uf = (data.uf || "").trim();
-
-                    if (logradouro) {
-                        ruaInput.value = logradouro;
-                        msgCep.innerText = [bairro, cidade && uf ? `${cidade}/${uf}` : cidade].filter(Boolean).join(" • ");
-                        msgCep.classList.remove("hidden");
-                    } else {
-                        msgCep.innerText = "CEP sem logradouro único. Digite a rua/avenida.";
-                        msgCep.classList.remove("hidden");
-                    }
-                }
-            } catch (e) {
-                msgCep.innerText = "Erro ao consultar CEP. Tente novamente.";
-                msgCep.classList.remove("hidden");
-            } finally {
-                btnBuscar.disabled = false;
-                btnBuscar.innerText = "Buscar";
-            }
-        }
-
-        function validarCPFJS(cpf) {
-            const d = (cpf || "").replace(/\D/g, "");
-            if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
-
-            let soma1 = 0;
-            for (let i = 0; i < 9; i++) soma1 += parseInt(d[i], 10) * (10 - i);
-            let r1 = (soma1 * 10) % 11;
-            const d1 = r1 === 10 ? 0 : r1;
-
-            let soma2 = 0;
-            for (let i = 0; i < 10; i++) soma2 += parseInt(d[i], 10) * (11 - i);
-            let r2 = (soma2 * 10) % 11;
-            const d2 = r2 === 10 ? 0 : r2;
-
-            return parseInt(d[9], 10) === d1 && parseInt(d[10], 10) === d2;
-        }
-
-        function exibirMsgAuth(texto, erro = true) {
-            const msg = document.getElementById("msg-auth");
-            msg.innerText = texto;
-            msg.className = `text-xs font-semibold mb-4 p-2.5 border ${erro ? "border-black bg-neutral-100 text-black" : "border-black bg-black text-white"}`;
-            msg.classList.remove("hidden");
-        }
-
-        async function enviarLogin(event) {
-            event.preventDefault();
-            const login = document.getElementById("login-usuario").value.trim().toLowerCase();
-            const senha = document.getElementById("login-senha").value;
-
-            if (!login || !senha) {
-                exibirMsgAuth("Informe login e senha.", true);
-                return;
-            }
-
-            const resp = await fetch("/api/login", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ login, senha })
-            });
-            const data = await resp.json();
-
-            if (!resp.ok) {
-                exibirMsgAuth(data.mensagem || "Erro ao entrar.", true);
-                return;
-            }
-
-            usuarioLogado = data.usuario;
-            document.getElementById("form-login").reset();
-            renderizarAreaUsuario();
-            fecharModalAuth();
-        }
-
-        async function enviarCadastro(event) {
-            event.preventDefault();
-            const login = document.getElementById("cad-login").value.trim().toLowerCase();
-            const senha = document.getElementById("cad-senha").value;
-            const nome = document.getElementById("cad-nome").value.trim();
-            const cpf = document.getElementById("cad-cpf").value.trim();
-            const telefone = document.getElementById("cad-telefone").value.trim();
-            const cep = document.getElementById("cad-cep").value.trim();
-            const numero = document.getElementById("cad-numero").value.trim();
-            const complemento = document.getElementById("cad-complemento").value.trim();
-            const rua = document.getElementById("cad-rua").value.trim();
-
-            if (!login || login.length < 3) {
-                exibirMsgAuth("Informe um login com pelo menos 3 caracteres.", true);
-                return;
-            }
-            if (!senha || senha.length < 6) {
-                exibirMsgAuth("Informe uma senha com pelo menos 6 caracteres.", true);
-                return;
-            }
-            if (!nome || nome.length > 80) {
-                exibirMsgAuth("Nome é obrigatório e deve ter no máximo 80 caracteres.", true);
-                return;
-            }
-            if (!validarCPFJS(cpf)) {
-                exibirMsgAuth("CPF inválido. Verifique os dígitos.", true);
-                return;
-            }
-            if (!cep || !numero || !rua) {
-                exibirMsgAuth("CEP, Número e Rua/Avenida são obrigatórios.", true);
-                return;
-            }
-
-            const resp = await fetch("/api/cadastrar", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ login, senha, nome, cpf, telefone, rua, cep, numero, complemento })
-            });
-            const data = await resp.json();
-
-            if (!resp.ok) {
-                exibirMsgAuth(data.mensagem || "Erro ao cadastrar.", true);
-                return;
-            }
-
-            usuarioLogado = data.usuario;
-            document.getElementById("form-cadastro").reset();
-            document.getElementById("msg-cep").classList.add("hidden");
-            renderizarAreaUsuario();
-            fecharModalAuth();
-        }
-
-        async function fazerLogout() {
-            await fetch("/api/logout", { method: "POST" });
-            usuarioLogado = null;
-            carrinho = [];
-            renderizarAreaUsuario();
-        }
-
-        function getEstoqueDisponivel(produtoId, tamanho) {
-            const mapa = obterMapaEstoque();
-            const estoqueProduto = mapa[produtoId] || {};
-            return Number(estoqueProduto[tamanho] ?? estoqueProduto[String(tamanho)] ?? 0);
-        }
-
-        function getQuantidadeNoCarrinho(produtoId, tamanho) {
-            const item = carrinho.find(i => i.id === produtoId && i.tamanho === tamanho);
-            return item ? item.quantidade : 0;
-        }
-
-        function selecionarTamanho(produtoId, tamanho, qtdEstoque, botao) {
-            if (qtdEstoque <= 0) return;
-
-            tamanhosSelecionados[produtoId] = tamanho;
-
-            document.querySelectorAll(`.tam-btn-${produtoId}`).forEach(btn => {
-                btn.classList.remove("bg-black", "text-white", "border-black");
-            });
-            botao.classList.add("bg-black", "text-white", "border-black");
-
-            const infoEl = document.getElementById(`info-estoque-${produtoId}`);
-            const noCarrinho = getQuantidadeNoCarrinho(produtoId, tamanho);
-            const restante = Math.max(0, qtdEstoque - noCarrinho);
-
-            if (infoEl) {
-                infoEl.innerText = `${qtdEstoque} em estoque (${restante} disp.)`;
-            }
-        }
-
-        function adicionarAoCarrinho(id, nome, preco) {
-            if (!estaLogado()) {
-                abrirModalAuth("login");
-                exibirMsgAuth("Faça login ou cadastre-se para acessar a sacola e comprar.", true);
-                return;
-            }
-
-            const tamanho = tamanhosSelecionados[id];
-            if (!tamanho) {
-                alert("Selecione uma numeração disponível antes de adicionar à sacola.");
-                return;
-            }
-
-            const maxEstoque = getEstoqueDisponivel(id, tamanho);
-            if (maxEstoque <= 0) {
-                alert("Esta numeração está sem estoque.");
-                return;
-            }
-
-            const existente = carrinho.find(item => item.id === id && item.tamanho === tamanho);
-            const qtdAtual = existente ? existente.quantidade : 0;
-
-            if (qtdAtual + 1 > maxEstoque) {
-                alert(`Limite atingido: só há ${maxEstoque} unidade(s) em estoque para o tamanho ${tamanho}.`);
-                return;
-            }
-
-            if (existente) {
-                existente.quantidade += 1;
-            } else {
-                carrinho.push({ id, nome, preco, tamanho, quantidade: 1 });
-            }
-
-            atualizarInfoEstoqueCard(id, tamanho);
-            atualizarCarrinho();
-            toggleCarrinho(true);
-        }
-
-        function alterarQuantidadeCarrinho(index, delta) {
-            if (!estaLogado()) return;
-            const item = carrinho[index];
-            if (!item) return;
-
-            const maxEstoque = getEstoqueDisponivel(item.id, item.tamanho);
-            const novaQtd = item.quantidade + delta;
-
-            if (novaQtd <= 0) {
-                const { id, tamanho } = item;
-                carrinho.splice(index, 1);
-                atualizarInfoEstoqueCard(id, tamanho);
-                atualizarCarrinho();
-                return;
-            }
-
-            if (novaQtd > maxEstoque) {
-                alert(`Estoque máximo para o tamanho ${item.tamanho} é de ${maxEstoque} unidade(s).`);
-                return;
-            }
-
-            item.quantidade = novaQtd;
-            atualizarInfoEstoqueCard(item.id, item.tamanho);
-            atualizarCarrinho();
-        }
-
-        function removerItem(index) {
-            if (!estaLogado()) return;
-            const item = carrinho[index];
-            carrinho.splice(index, 1);
-            if (item) {
-                atualizarInfoEstoqueCard(item.id, item.tamanho);
-            }
-            atualizarCarrinho();
-        }
-
-        function atualizarInfoEstoqueCard(produtoId, tamanho) {
-            if (tamanhosSelecionados[produtoId] !== tamanho) return;
-            const infoEl = document.getElementById(`info-estoque-${produtoId}`);
-            if (!infoEl) return;
-
-            const maxEstoque = getEstoqueDisponivel(produtoId, tamanho);
-            const noCarrinho = getQuantidadeNoCarrinho(produtoId, tamanho);
-            const restante = Math.max(0, maxEstoque - noCarrinho);
-            infoEl.innerText = `${maxEstoque} em estoque (${restante} disp.)`;
-        }
-
-        function atualizarCarrinho() {
-            if (!estaLogado()) {
-                document.getElementById("contador-carrinho").innerText = "0";
-                return;
-            }
-
-            const container = document.getElementById("itens-carrinho");
-            const contador = document.getElementById("contador-carrinho");
-            const subtotalEl = document.getElementById("subtotal-carrinho");
-            const textoFrete = document.getElementById("texto-frete");
-            const barraFrete = document.getElementById("barra-frete");
-
-            const totalPecas = carrinho.reduce((acc, item) => acc + item.quantidade, 0);
-            contador.innerText = totalPecas;
-
-            if (carrinho.length === 0) {
-                container.innerHTML = '<p class="text-sm text-neutral-500">Sua sacola está vazia.</p>';
-                subtotalEl.innerText = "R$ 0,00";
-                textoFrete.innerText = "Faltam R$ 700,00 para Frete Grátis";
-                barraFrete.style.width = "0%";
-                return;
-            }
-
-            let subtotal = 0;
-            container.innerHTML = carrinho.map((item, idx) => {
-                const maxEstoque = getEstoqueDisponivel(item.id, item.tamanho);
-                const totalItem = item.preco * item.quantidade;
-                subtotal += totalItem;
-                const bloqueadoMais = item.quantidade >= maxEstoque;
-
-                return `
-                    <div class="flex justify-between items-center border-b border-neutral-200 pb-3 gap-2">
-                        <div>
-                            <p class="font-bold text-sm uppercase">${item.nome}</p>
-                            <p class="text-xs text-neutral-500">Tamanho: ${item.tamanho} • Estoque máx: ${maxEstoque}</p>
-                            <p class="text-sm font-semibold mt-1">R$ ${totalItem.toFixed(2).replace(".", ",")}</p>
-                        </div>
-
-                        <div class="flex items-center gap-2">
-                            <button onclick="alterarQuantidadeCarrinho(${idx}, -1)"
-                                    class="w-7 h-7 border border-black text-xs font-bold hover:bg-black hover:text-white transition cursor-pointer">
-                                -
-                            </button>
-                            <span class="text-xs font-bold w-4 text-center">${item.quantidade}</span>
-                            <button onclick="alterarQuantidadeCarrinho(${idx}, 1)"
-                                    ${bloqueadoMais ? 'disabled title="Limite de estoque atingido"' : ""}
-                                    class="w-7 h-7 border border-black text-xs font-bold transition ${bloqueadoMais ? "opacity-30 cursor-not-allowed" : "hover:bg-black hover:text-white cursor-pointer"}">
-                                +
-                            </button>
-                            <button onclick="removerItem(${idx})" class="text-xs underline text-neutral-500 hover:text-black ml-1 cursor-pointer">
-                                Remover
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join("");
-
-            subtotalEl.innerText = `R$ ${subtotal.toFixed(2).replace(".", ",")}`;
-
-            const metaFrete = 700;
-            if (subtotal >= metaFrete) {
-                textoFrete.innerText = "Parabéns! Você ganhou Frete Grátis na Lein Store!";
-                barraFrete.style.width = "100%";
-            } else {
-                const falta = (metaFrete - subtotal).toFixed(2).replace(".", ",");
-                const porcentagem = (subtotal / metaFrete) * 100;
-                textoFrete.innerText = `Faltam R$ ${falta} para Frete Grátis`;
-                barraFrete.style.width = `${porcentagem}%`;
-            }
-        }
-
-        function toggleCarrinho(forcarAbrir = false) {
-            if (!estaLogado()) {
-                abrirModalAuth("login");
-                return;
-            }
-            const drawer = document.getElementById("drawer-carrinho");
-            atualizarCarrinho();
-            if (forcarAbrir) {
-                drawer.classList.remove("hidden");
-            } else {
-                drawer.classList.toggle("hidden");
-            }
-        }
-
-        function copiarPix() {
-            navigator.clipboard?.writeText(PIX_CHAVE);
-            const fb = document.getElementById("feedback-pix");
-            fb.innerText = `Chave PIX celular ${PIX_CHAVE} copiada.`;
-            fb.classList.remove("hidden");
-        }
-
-        async function finalizarCompra() {
-            if (!estaLogado()) {
-                abrirModalAuth("login");
-                return;
-            }
-            if (carrinho.length === 0) return;
-
-            const resp = await fetch("/api/finalizar-pedido", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ itens: carrinho })
-            });
-            const data = await resp.json();
-
-            if (!resp.ok) {
-                alert(data.mensagem || "Não foi possível finalizar o pedido.");
-                return;
-            }
-
-            if (Array.isArray(data.produtos)) {
-                PRODUTOS_DATA = data.produtos;
-            }
-            carrinho = [];
-            tamanhosSelecionados = {};
-            atualizarCarrinho();
-            alert(`${data.mensagem}\nTotal: R$ ${Number(data.total).toFixed(2).replace(".", ",")}`);
-            window.location.reload();
-        }
-
-        atualizarCarrinho();
-    </script>
+    <script src="./js/app.js"></script>
 </body>
 </html>
