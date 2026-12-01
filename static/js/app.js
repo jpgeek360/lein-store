@@ -68,13 +68,13 @@ function usuarioPublico(u) {
 async function inicializarDados() {
     let bancoSeed = { pix_chave: "5551989670061", produtos: [] };
     try {
-        const respBanco = await fetch("./data/banco.json", { cache: "no-store" });
+        const respBanco = await fetch("/static/data/banco.json", { cache: "no-store" });
         if (respBanco.ok) bancoSeed = await respBanco.json();
     } catch (_) {}
 
     let dadosSeed = { usuarios: {} };
     try {
-        const respDados = await fetch("./data/dados.json", { cache: "no-store" });
+        const respDados = await fetch("/static/data/dados.json", { cache: "no-store" });
         if (respDados.ok) dadosSeed = await respDados.json();
     } catch (_) {}
 
