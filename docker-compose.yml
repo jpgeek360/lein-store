@@ -1,0 +1,9 @@
+services:
+  web:
+    build: .
+    container_name: app-lein-store
+    ports:
+      - "5005:5005"
+    volumes:
+      - .:/app
+    restart: unless-stopped

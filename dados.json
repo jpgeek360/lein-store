@@ -1,0 +1,17 @@
+{
+  "usuarios": {
+    "joao360": {
+      "login": "joao360",
+      "senha_hash": "scrypt:32768:8:1$Sifjn5mmmNtgPy0m$d03dfbb5c7414a391579618ba89ccd055881efc857662940bc28cd3d99995de2964840f21ed105c80e85a4bfa602a1f40ab5ea6e251bfd37d60bbb7e28f82ad1",
+      "nome": "João Paulo S. Farias",
+      "telefone": "(51) 98967-0061",
+      "endereco": {
+        "rua": "Rua Pai Lelo",
+        "cep": "94832-124",
+        "numero": "408",
+        "complemento": ""
+      },
+      "cpf": "030.055.550-46"
+    }
+  }
+}

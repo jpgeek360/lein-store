@@ -1,0 +1,9 @@
+﻿v1/
+anotações.txt
+venv/
+.venv/
+__pycache__/
+*.pyc
+.env
+*.sqlite3
+*.db

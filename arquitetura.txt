@@ -1,0 +1,13 @@
+lein_store/
+├── app.py
+├── storage.py
+├── banco.json
+├── dados.json
+├── requirements.txt
+├── Dockerfile
+├── docker-compose.yml
+├── static/
+│   └── images/
+│       └── logo.png
+└── templates/
+    └── index.html
