@@ -4,10 +4,12 @@ import re
 from datetime import datetime, timezone
 from threading import Lock
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.environ.get("DATA_DIR", os.path.join(BASE_DIR, "static", "data"))
+os.makedirs(DATA_DIR, exist_ok=True)
+
 BANCO_PATH = os.path.join(DATA_DIR, "banco.json")
 DADOS_PATH = os.path.join(DATA_DIR, "dados.json")
-
 _lock = Lock()
 
 
