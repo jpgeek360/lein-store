@@ -14,14 +14,7 @@
         "https://images.unsplash.com/photo-1551107696-a4b0c5a0d9a2?auto=format&fit=crop&w=900&q=80"
       ],
       "tag": "DROP EXCLUSIVO",
-      "estoque": {
-        "37": 0,
-        "38": 3,
-        "39": 1,
-        "40": 5,
-        "41": 0,
-        "42": 2
-      }
+      "estoque": { "37": 0, "38": 3, "39": 1, "40": 5, "41": 0, "42": 2 }
     },
     {
       "id": 2,
@@ -36,14 +29,7 @@
         "https://images.unsplash.com/photo-1515955656352-a1fa3ffcd111?auto=format&fit=crop&w=900&q=80"
       ],
       "tag": "MAIS VENDIDO",
-      "estoque": {
-        "37": 2,
-        "38": 0,
-        "39": 4,
-        "40": 2,
-        "41": 0,
-        "42": 3
-      }
+      "estoque": { "37": 2, "38": 0, "39": 4, "40": 2, "41": 0, "42": 3 }
     },
     {
       "id": 3,
@@ -58,14 +44,7 @@
         "https://images.unsplash.com/photo-1603808033192-082d6919d3e1?auto=format&fit=crop&w=900&q=80"
       ],
       "tag": "ÚLTIMOS PARES",
-      "estoque": {
-        "37": 0,
-        "38": 0,
-        "39": 1,
-        "40": 2,
-        "41": 0,
-        "42": 1
-      }
+      "estoque": { "37": 0, "38": 0, "39": 1, "40": 2, "41": 0, "42": 1 }
     },
     {
       "id": 4,
@@ -80,14 +59,7 @@
         "https://images.unsplash.com/photo-1584735175315-9d5df23860e6?auto=format&fit=crop&w=900&q=80"
       ],
       "tag": "NOVO",
-      "estoque": {
-        "37": 1,
-        "38": 3,
-        "39": 0,
-        "40": 4,
-        "41": 2,
-        "42": 0
-      }
+      "estoque": { "37": 1, "38": 3, "39": 0, "40": 4, "41": 2, "42": 0 }
     }
   ],
   "pedidos": []
