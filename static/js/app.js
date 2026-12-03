@@ -67,10 +67,29 @@ function usuarioPublico(u) {
 
 async function inicializarDados() {
     let bancoSeed = { pix_chave: "5551989670061", produtos: [] };
+
     try {
-        const respBanco = await fetch("/static/data/banco.json", { cache: "no-store" });
-        if (respBanco.ok) bancoSeed = await respBanco.json();
+        const respApi = await fetch("/api/estoque", { cache: "no-store" });
+        if (respApi.ok) {
+            const listaApi = await respApi.json();
+            if (Array.isArray(listaApi) && listaApi.length > 0) {
+                bancoSeed.produtos = listaApi;
+            }
+        }
     } catch (_) {}
+
+    if (bancoSeed.produtos.length === 0) {
+        try {
+            const respBanco = await fetch("/static/data/banco.json", { cache: "no-store" });
+            if (respBanco.ok) {
+                const jsonBanco = await respBanco.json();
+                bancoSeed = {
+                    pix_chave: jsonBanco.pix_chave || "5551989670061",
+                    produtos: Array.isArray(jsonBanco.produtos) ? jsonBanco.produtos : []
+                };
+            }
+        } catch (_) {}
+    }
 
     let dadosSeed = { usuarios: {} };
     try {
@@ -82,16 +101,22 @@ async function inicializarDados() {
     document.getElementById("chave-pix-valor").innerText = PIX_CHAVE;
 
     const bancoSalvo = localStorage.getItem(STORAGE_KEYS.BANCO);
+    let produtosCache = [];
     if (bancoSalvo) {
         try {
             const parsed = JSON.parse(bancoSalvo);
-            PRODUTOS_DATA = Array.isArray(parsed.produtos) ? parsed.produtos : (bancoSeed.produtos || []);
-        } catch {
-            PRODUTOS_DATA = bancoSeed.produtos || [];
-        }
+            produtosCache = Array.isArray(parsed.produtos) ? parsed.produtos : [];
+        } catch (_) {}
+    }
+
+    // Só usa o cache local se ele realmente tiver produtos; caso contrário, carrega do servidor
+    if (produtosCache.length > 0) {
+        PRODUTOS_DATA = produtosCache;
     } else {
-        PRODUTOS_DATA = bancoSeed.produtos || [];
-        localStorage.setItem(STORAGE_KEYS.BANCO, JSON.stringify({ pix_chave: PIX_CHAVE, produtos: PRODUTOS_DATA }));
+        PRODUTOS_DATA = bancoSeed.produtos;
+        if (PRODUTOS_DATA.length > 0) {
+            salvarBancoLocal();
+        }
     }
 
     const usuarios = carregarUsuariosLocais(dadosSeed.usuarios || {});
@@ -103,7 +128,6 @@ async function inicializarDados() {
     renderizarCatalogo();
     renderizarAreaUsuario();
 }
-
 function salvarBancoLocal() {
     localStorage.setItem(STORAGE_KEYS.BANCO, JSON.stringify({
         pix_chave: PIX_CHAVE,
